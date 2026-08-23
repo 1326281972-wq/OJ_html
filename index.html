@@ -3,93 +3,241 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OJ Web 在线测评系统 · 测试页</title>
+  <title>OJ Web 在线测评系统</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-      background: #f0f4f8;
+      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
       color: #1f2937;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
     header {
       background: linear-gradient(90deg, #2563eb, #1d4ed8);
       color: #fff;
-      padding: 16px 24px;
+      padding: 14px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    header h1 { font-size: 20px; font-weight: 600; }
-    header .badge {
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.4);
+    header h1 { font-size: 18px; font-weight: 600; }
+    .badge {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 13px;
+      padding: 3px 12px;
+      font-size: 12px;
     }
-    main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+
+    main { flex: 1; max-width: 860px; width: 100%; margin: 24px auto; padding: 0 16px; }
+
+    /* ===== 登录/注册卡片 ===== */
+    .auth-wrap { display: flex; justify-content: center; padding: 24px 0; }
+    .auth-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(37, 99, 235, 0.12);
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 28px 24px;
+    }
+    .auth-tabs { display: flex; margin-bottom: 22px; border-bottom: 2px solid #e5e7eb; }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 0;
+      font-size: 15px;
+      color: #6b7280;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color .2s, border-color .2s;
+    }
+    .auth-tab.active { color: #2563eb; border-color: #2563eb; font-weight: 600; }
+    .form-item { margin-bottom: 16px; }
+    .form-item label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; }
+    .form-item input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-item input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+    .btn-primary {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: #2563eb;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 12px;
+      width: 100%;
+      text-align: center;
+    }
+    .btn-ghost:hover { text-decoration: underline; }
+    .msg {
+      margin-top: 14px;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.err { background: #fef2f2; color: #dc2626; border-left: 4px solid #dc2626; }
+    .msg.ok { background: #f0fdf4; color: #16a34a; border-left: 4px solid #16a34a; }
+    .hint { margin-top: 14px; font-size: 12px; color: #9ca3af; line-height: 1.6; }
+
+    /* ===== 登录后主界面 ===== */
     .card {
       background: #fff;
       border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
       padding: 20px 24px;
       margin-bottom: 20px;
     }
     .card h2 { font-size: 16px; margin-bottom: 12px; color: #111827; }
+    .userbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .user-left { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 16px;
+    }
+    .user-name { font-weight: 600; font-size: 14px; }
+    .user-mail { font-size: 12px; color: #6b7280; }
+    .btn-logout {
+      background: #fff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-logout:hover { background: #fef2f2; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
     th { background: #f9fafb; color: #6b7280; font-weight: 600; }
     tr:hover td { background: #f8fafc; }
-    .tag {
-      display: inline-block;
-      border-radius: 6px;
-      padding: 2px 10px;
-      font-size: 12px;
-      color: #fff;
-    }
+    .tag { display: inline-block; border-radius: 6px; padding: 2px 10px; font-size: 12px; color: #fff; }
     .tag-ac { background: #16a34a; }
     .tag-wa { background: #dc2626; }
     .tag-tle { background: #d97706; }
     .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     input[type="number"] {
-      width: 110px;
-      padding: 8px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
+      width: 110px; padding: 8px 12px;
+      border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;
     }
     input[type="number"]:focus { outline: 2px solid #2563eb; border-color: transparent; }
-    button {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 20px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.2s;
+    .btn-calc {
+      background: #2563eb; color: #fff; border: none; border-radius: 8px;
+      padding: 9px 20px; font-size: 14px; cursor: pointer; transition: background .2s;
     }
-    button:hover { background: #1d4ed8; }
+    .btn-calc:hover { background: #1d4ed8; }
     .result {
-      margin-top: 14px;
-      font-size: 15px;
-      padding: 12px 16px;
-      border-radius: 8px;
-      background: #eff6ff;
-      border-left: 4px solid #2563eb;
-      min-height: 20px;
+      margin-top: 14px; font-size: 15px; padding: 12px 16px;
+      border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; min-height: 20px;
     }
     footer { text-align: center; color: #9ca3af; font-size: 12px; padding: 20px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <header>
     <h1>OJ Web 在线测评系统</h1>
-    <span class="badge">测试页 · 可独立打开</span>
+    <span class="badge" id="headBadge">检测登录状态…</span>
   </header>
 
-  <main>
+  <!-- ========== 登录 / 注册 视图 ========== -->
+  <main id="authView">
+    <div class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <div class="auth-tab active" data-tab="login" onclick="switchTab('login')">登录</div>
+          <div class="auth-tab" data-tab="register" onclick="switchTab('register')">注册</div>
+        </div>
+
+        <!-- 登录表单 -->
+        <form id="loginForm" onsubmit="return doLogin(event)">
+          <div class="form-item">
+            <label>账号（用户名 或 邮箱）</label>
+            <input id="loginAccount" type="text" placeholder="请输入用户名或邮箱" autocomplete="username" />
+          </div>
+          <div class="form-item">
+            <label>密码</label>
+            <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password" />
+          </div>
+          <button class="btn-primary" type="submit">登 录</button>
+          <div class="msg" id="loginMsg"></div>
+          <button type="button" class="btn-ghost" onclick="switchTab('register')">没有账号？用邮箱注册</button>
+        </form>
+
+        <!-- 注册表单 -->
+        <form id="registerForm" class="hidden" onsubmit="return doRegister(event)">
+          <div class="form-item">
+            <label>用户名</label>
+            <input id="regName" type="text" placeholder="2-16 个字符" autocomplete="nickname" />
+          </div>
+          <div class="form-item">
+            <label>邮箱</label>
+            <input id="regMail" type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="form-item">
+            <label>密码</label>
+            <input id="regPass" type="password" placeholder="至少 6 位" autocomplete="new-password" />
+          </div>
+          <div class="form-item">
+            <label>确认密码</label>
+            <input id="regPass2" type="password" placeholder="再次输入密码" autocomplete="new-password" />
+          </div>
+          <button class="btn-primary" type="submit">注册并登录</button>
+          <div class="msg" id="regMsg"></div>
+          <button type="button" class="btn-ghost" onclick="switchTab('login')">已有账号？去登录</button>
+        </form>
+
+        <p class="hint">账号数据保存在本机浏览器（localStorage）。<br />下次打开本页面会自动识别并登录。</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========== 登录后主界面 ========== -->
+  <main id="appView" class="hidden">
+    <div class="card">
+      <div class="userbar">
+        <div class="user-left">
+          <div class="avatar" id="avatar">?</div>
+          <div>
+            <div class="user-name" id="userName"></div>
+            <div class="user-mail" id="userMail"></div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()">退出登录</button>
+      </div>
+    </div>
+
     <div class="card">
       <h2>题目列表（示例）</h2>
       <table>
@@ -110,22 +258,137 @@
         <input type="number" id="a" value="1" placeholder="A" />
         <span>+</span>
         <input type="number" id="b" value="2" placeholder="B" />
-        <button onclick="calc()">计算 A+B</button>
+        <button class="btn-calc" onclick="calc()">计算 A+B</button>
       </div>
       <div class="result" id="result">等待计算……</div>
     </div>
   </main>
 
-  <footer>OJ Web 前端测试页 · 无需任何服务器，双击即可打开</footer>
+  <footer>OJ Web 前端演示 · 登录与注册数据保存在本机浏览器 · 无后端</footer>
 
   <script>
-    function calc() {
-      const a = parseInt(document.getElementById('a').value || '0', 10);
-      const b = parseInt(document.getElementById('b').value || '0', 10);
-      const el = document.getElementById('result');
-      el.textContent = '计算结果：' + a + ' + ' + b + ' = ' + (a + b);
+    /* ================= 数据层（localStorage） ================= */
+    var USERS_KEY = 'oj_users';      // 用户数组 [{name, mail, pass, ts}]
+    var SESSION_KEY = 'oj_session';  // 当前登录会话 {mail}
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
+      catch (e) { return []; }
     }
-    calc();
+    function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+    function getSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
+      catch (e) { return null; }
+    }
+    function saveSession(mail) { localStorage.setItem(SESSION_KEY, JSON.stringify({ mail: mail, ts: Date.now() })); }
+    function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+    function findUser(account) {
+      var users = getUsers();
+      var key = account.trim().toLowerCase();
+      for (var i = 0; i < users.length; i++) {
+        if (users[i].mail.toLowerCase() === key || users[i].name.toLowerCase() === key) return users[i];
+      }
+      return null;
+    }
+
+    /* ================= 视图切换 ================= */
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(function (el) {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+      hideMsg('loginMsg'); hideMsg('regMsg');
+    }
+    function showMsg(id, text, type) {
+      var el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg show ' + (type || 'err');
+    }
+    function hideMsg(id) {
+      var el = document.getElementById(id);
+      el.className = 'msg';
+    }
+
+    /* ================= 注册（邮箱注册，成功后自动登录） ================= */
+    function doRegister(e) {
+      e.preventDefault();
+      var name = document.getElementById('regName').value.trim();
+      var mail = document.getElementById('regMail').value.trim().toLowerCase();
+      var pass = document.getElementById('regPass').value;
+      var pass2 = document.getElementById('regPass2').value;
+
+      if (name.length < 2 || name.length > 16) return showMsg('regMsg', '用户名需为 2-16 个字符');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return showMsg('regMsg', '请输入合法的邮箱地址');
+      if (pass.length < 6) return showMsg('regMsg', '密码至少 6 位');
+      if (pass !== pass2) return showMsg('regMsg', '两次输入的密码不一致');
+
+      var users = getUsers();
+      if (users.some(function (u) { return u.mail.toLowerCase() === mail; }))
+        return showMsg('regMsg', '该邮箱已注册，请直接登录');
+
+      users.push({ name: name, mail: mail, pass: pass, ts: Date.now() });
+      saveUsers(users);
+      saveSession(mail);
+      enterApp(mail);
+    }
+
+    /* ================= 登录 ================= */
+    function doLogin(e) {
+      e.preventDefault();
+      var account = document.getElementById('loginAccount').value.trim();
+      var pass = document.getElementById('loginPass').value;
+      if (!account) return showMsg('loginMsg', '请输入用户名或邮箱');
+      if (!pass) return showMsg('loginMsg', '请输入密码');
+
+      var user = findUser(account);
+      if (!user) return showMsg('loginMsg', '账号不存在，可点击下方"用邮箱注册"创建');
+      if (user.pass !== pass) return showMsg('loginMsg', '密码错误');
+
+      saveSession(user.mail);
+      enterApp(user.mail);
+    }
+
+    /* ================= 退出 ================= */
+    function doLogout() {
+      clearSession();
+      location.reload();
+    }
+
+    /* ================= 自动识别：页面加载时检测本地会话 ================= */
+    function autoLogin() {
+      var session = getSession();
+      if (!session || !session.mail) return false;
+      var user = findUser(session.mail);
+      if (!user) { clearSession(); return false; }
+      enterApp(user.mail);
+      return true;
+    }
+
+    function enterApp(mail) {
+      var user = findUser(mail);
+      if (!user) return;
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('headBadge').textContent = '已登录：' + user.name;
+      document.getElementById('avatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userMail').textContent = user.mail;
+    }
+
+    /* ================= 页面加载 ================= */
+    (function init() {
+      var loggedIn = autoLogin();
+      if (!loggedIn) document.getElementById('headBadge').textContent = '未登录';
+    })();
+
+    /* ================= A+B ================= */
+    function calc() {
+      var a = parseInt(document.getElementById('a').value || '0', 10);
+      var b = parseInt(document.getElementById('b').value || '0', 10);
+      document.getElementById('result').textContent = '计算结果：' + a + ' + ' + b + ' = ' + (a + b);
+    }
   </script>
 </body>
 </html>
