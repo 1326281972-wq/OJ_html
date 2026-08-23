@@ -1,12 +1,131 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OJ Web 在线测评系统</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OJ Web 在线测评系统 · 测试页</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #f0f4f8;
+      color: #1f2937;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(90deg, #2563eb, #1d4ed8);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { font-size: 20px; font-weight: 600; }
+    header .badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+    }
+    main { max-width: 860px; margin: 24px auto; padding: 0 16px; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 12px; color: #111827; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
+    th { background: #f9fafb; color: #6b7280; font-weight: 600; }
+    tr:hover td { background: #f8fafc; }
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 12px;
+      color: #fff;
+    }
+    .tag-ac { background: #16a34a; }
+    .tag-wa { background: #dc2626; }
+    .tag-tle { background: #d97706; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    input[type="number"] {
+      width: 110px;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    input[type="number"]:focus { outline: 2px solid #2563eb; border-color: transparent; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #1d4ed8; }
+    .result {
+      margin-top: 14px;
+      font-size: 15px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      min-height: 20px;
+    }
+    footer { text-align: center; color: #9ca3af; font-size: 12px; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OJ Web 在线测评系统</h1>
+    <span class="badge">测试页 · 可独立打开</span>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>题目列表（示例）</h2>
+      <table>
+        <thead>
+          <tr><th>题号</th><th>标题</th><th>难度</th><th>通过率</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1001</td><td>A + B Problem</td><td>入门</td><td>85%</td><td><span class="tag tag-ac">AC</span></td></tr>
+          <tr><td>1002</td><td>求最大值</td><td>入门</td><td>62%</td><td><span class="tag tag-wa">WA</span></td></tr>
+          <tr><td>1003</td><td>快速排序</td><td>中等</td><td>41%</td><td><span class="tag tag-tle">TLE</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>交互测试：A + B</h2>
+      <div class="row">
+        <input type="number" id="a" value="1" placeholder="A" />
+        <span>+</span>
+        <input type="number" id="b" value="2" placeholder="B" />
+        <button onclick="calc()">计算 A+B</button>
+      </div>
+      <div class="result" id="result">等待计算……</div>
+    </div>
+  </main>
+
+  <footer>OJ Web 前端测试页 · 无需任何服务器，双击即可打开</footer>
+
+  <script>
+    function calc() {
+      const a = parseInt(document.getElementById('a').value || '0', 10);
+      const b = parseInt(document.getElementById('b').value || '0', 10);
+      const el = document.getElementById('result');
+      el.textContent = '计算结果：' + a + ' + ' + b + ' = ' + (a + b);
+    }
+    calc();
+  </script>
+</body>
 </html>
