@@ -1,394 +1,546 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OJ Web 在线测评系统</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(135deg, #eef2ff 0%, #e0f2fe 100%);
-      color: #1f2937;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    header {
-      background: linear-gradient(90deg, #2563eb, #1d4ed8);
-      color: #fff;
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    header h1 { font-size: 18px; font-weight: 600; }
-    .badge {
-      background: rgba(255,255,255,0.2);
-      border: 1px solid rgba(255,255,255,0.4);
-      border-radius: 999px;
-      padding: 3px 12px;
-      font-size: 12px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线测评系统 · OJ_html</title>
+<style>
+  :root {
+    --primary: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+    --bg: #f4f5fb; --card: #ffffff; --border: #e5e7eb;
+    --text: #1f2937; --text-sub: #6b7280;
+    --ok: #16a34a; --err: #dc2626; --warn: #d97706;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  header { background: linear-gradient(120deg, #1e1b4b, #4f46e5); color: #fff; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 28px; box-shadow: 0 2px 8px rgba(0,0,0,.18); position: sticky; top: 0; z-index: 50; }
+  header .logo { font-size: 19px; font-weight: 700; letter-spacing: .5px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  header .logo .badge { background: #6366f1; font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+  header nav { display: flex; gap: 6px; flex: 1; }
+  header nav a { color: #d6d8ff; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-size: 14px; transition: .15s; cursor: pointer; }
+  header nav a:hover, header nav a.active { background: rgba(255,255,255,.14); color: #fff; }
+  .userbox { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .userbox .uname { color: #eef2ff; font-weight: 600; }
+  .userbox .role { background: rgba(255,255,255,.16); padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+  .btn { border: none; border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; transition: .15s; font-weight: 600; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.22); }
+  .btn-sm { padding: 5px 12px; font-size: 13px; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  main { max-width: 1100px; margin: 26px auto; padding: 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .view { display: none; }
+  .view.active { display: block; }
 
-    main { flex: 1; max-width: 860px; width: 100%; margin: 24px auto; padding: 0 16px; }
+  /* 登录 */
+  .login-wrap { display: flex; justify-content: center; padding: 8vh 0; }
+  .login-card { width: 400px; padding: 34px 34px 30px; }
+  .login-card h2 { text-align: center; margin-bottom: 4px; }
+  .login-card .sub { text-align: center; color: var(--text-sub); font-size: 13px; margin-bottom: 22px; }
+  .tabs { display: flex; background: #f1f2fa; border-radius: 10px; padding: 4px; margin-bottom: 20px; }
+  .tabs button { flex: 1; border: none; background: transparent; padding: 9px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-sub); }
+  .tabs button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 6px; }
+  .field input, .field textarea, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; background: #fff; transition: .15s; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+  .login-hint { margin-top: 16px; text-align: center; font-size: 12.5px; color: var(--text-sub); background: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; padding: 10px; }
 
-    /* ===== 登录/注册卡片 ===== */
-    .auth-wrap { display: flex; justify-content: center; padding: 24px 0; }
-    .auth-card {
-      background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(37, 99, 235, 0.12);
-      width: 100%;
-      max-width: 400px;
-      padding: 28px 28px 24px;
-    }
-    .auth-tabs { display: flex; margin-bottom: 22px; border-bottom: 2px solid #e5e7eb; }
-    .auth-tab {
-      flex: 1;
-      text-align: center;
-      padding: 10px 0;
-      font-size: 15px;
-      color: #6b7280;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -2px;
-      transition: color .2s, border-color .2s;
-    }
-    .auth-tab.active { color: #2563eb; border-color: #2563eb; font-weight: 600; }
-    .form-item { margin-bottom: 16px; }
-    .form-item label { display: block; font-size: 13px; color: #374151; margin-bottom: 6px; }
-    .form-item input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      transition: border-color .2s, box-shadow .2s;
-    }
-    .form-item input:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
-    }
-    .btn-primary {
-      width: 100%;
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 11px;
-      font-size: 15px;
-      cursor: pointer;
-      transition: background .2s;
-    }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-ghost {
-      background: none;
-      border: none;
-      color: #2563eb;
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 12px;
-      width: 100%;
-      text-align: center;
-    }
-    .btn-ghost:hover { text-decoration: underline; }
-    .msg {
-      margin-top: 14px;
-      font-size: 13px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      display: none;
-    }
-    .msg.show { display: block; }
-    .msg.err { background: #fef2f2; color: #dc2626; border-left: 4px solid #dc2626; }
-    .msg.ok { background: #f0fdf4; color: #16a34a; border-left: 4px solid #16a34a; }
-    .hint { margin-top: 14px; font-size: 12px; color: #9ca3af; line-height: 1.6; }
+  /* 题库 */
+  .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .page-head h1 { font-size: 21px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; }
+  .search { position: relative; }
+  .search input { padding: 9px 12px 9px 34px; border: 1px solid var(--border); border-radius: 8px; width: 230px; font-size: 14px; outline: none; }
+  .search svg { position: absolute; left: 10px; top: 10px; opacity: .45; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+  th { background: #f9fafb; color: var(--text-sub); font-weight: 600; font-size: 13px; }
+  tbody tr { cursor: pointer; transition: .12s; }
+  tbody tr:hover { background: #f8faff; }
+  .pid { color: var(--primary); font-weight: 700; font-family: Consolas, monospace; }
+  .tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .tag-normal { background: #e0e7ff; color: #4338ca; }
+  .tag-spj { background: #fae8ff; color: #a21caf; }
+  .pager { display: flex; justify-content: center; gap: 8px; padding: 16px 0 4px; align-items: center; font-size: 13px; color: var(--text-sub); }
+  .pager button { border: 1px solid var(--border); background: #fff; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+  .pager button:disabled { opacity: .4; cursor: not-allowed; }
 
-    /* ===== 登录后主界面 ===== */
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      padding: 20px 24px;
-      margin-bottom: 20px;
-    }
-    .card h2 { font-size: 16px; margin-bottom: 12px; color: #111827; }
-    .userbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .user-left { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 600; font-size: 16px;
-    }
-    .user-name { font-weight: 600; font-size: 14px; }
-    .user-mail { font-size: 12px; color: #6b7280; }
-    .btn-logout {
-      background: #fff;
-      color: #dc2626;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 6px 14px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .2s;
-    }
-    .btn-logout:hover { background: #fef2f2; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
-    th { background: #f9fafb; color: #6b7280; font-weight: 600; }
-    tr:hover td { background: #f8fafc; }
-    .tag { display: inline-block; border-radius: 6px; padding: 2px 10px; font-size: 12px; color: #fff; }
-    .tag-ac { background: #16a34a; }
-    .tag-wa { background: #dc2626; }
-    .tag-tle { background: #d97706; }
-    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    input[type="number"] {
-      width: 110px; padding: 8px 12px;
-      border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px;
-    }
-    input[type="number"]:focus { outline: 2px solid #2563eb; border-color: transparent; }
-    .btn-calc {
-      background: #2563eb; color: #fff; border: none; border-radius: 8px;
-      padding: 9px 20px; font-size: 14px; cursor: pointer; transition: background .2s;
-    }
-    .btn-calc:hover { background: #1d4ed8; }
-    .result {
-      margin-top: 14px; font-size: 15px; padding: 12px 16px;
-      border-radius: 8px; background: #eff6ff; border-left: 4px solid #2563eb; min-height: 20px;
-    }
-    footer { text-align: center; color: #9ca3af; font-size: 12px; padding: 20px; }
-    .hidden { display: none !important; }
-  </style>
+  /* 题目详情 */
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-left .card, .detail-right .card { padding: 20px 22px; }
+  .detail-left h1 { font-size: 20px; margin-bottom: 4px; }
+  .detail-left .meta { display: flex; gap: 16px; color: var(--text-sub); font-size: 13px; margin-bottom: 16px; }
+  .detail-left h3 { font-size: 14px; margin: 14px 0 8px; color: var(--text); }
+  .detail-left p { font-size: 14px; line-height: 1.7; color: #374151; white-space: pre-wrap; }
+  pre.sample { background: #f6f7fb; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.55; overflow-x: auto; white-space: pre; }
+  .detail-left .sec { border-bottom: 1px dashed var(--border); padding-bottom: 4px; margin-bottom: 6px; }
+  .editor-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .editor-toolbar select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+  .editor-toolbar .spacer { flex: 1; }
+  #code { width: 100%; height: 330px; background: #111827; color: #e5e7eb; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; font-family: Consolas, "Courier New", monospace; font-size: 13.5px; line-height: 1.6; resize: vertical; outline: none; tab-size: 4; }
+  .result-panel { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: none; }
+  .result-panel .rp-head { background: #f9fafb; padding: 8px 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .result-panel .rp-body { padding: 12px 14px; font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.6; max-height: 220px; overflow: auto; white-space: pre-wrap; background: #0b1220; color: #d1d5db; }
+  .rp-err { background: #2a1215; color: #fca5a5; }
+
+  /* 提交列表 */
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .st-accepted { background: #dcfce7; color: #15803d; }
+  .st-wrong_answer { background: #fee2e2; color: #b91c1c; }
+  .st-compile_error { background: #fef3c7; color: #b45309; }
+  .st-runtime_error { background: #f3e8ff; color: #7e22ce; }
+  .st-time_limit_exceeded, .st-memory_limit_exceeded { background: #fef9c3; color: #a16207; }
+  .st-judge_error { background: #e0f2fe; color: #0369a1; }
+  .st-system_error { background: #fecaca; color: #991b1b; }
+  .st-pending, .st-compiling, .st-running, .st-queued { background: #f3f4f6; color: #4b5563; }
+  .mono { font-family: Consolas, monospace; }
+
+  /* 弹窗 */
+  .modal-mask { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-mask.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; max-width: 820px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { font-size: 16px; }
+  .modal-head .close { border: none; background: none; font-size: 22px; cursor: pointer; color: var(--text-sub); line-height: 1; }
+  .modal-body { padding: 18px 20px; overflow: auto; font-size: 13.5px; line-height: 1.7; }
+  .modal-body h4 { font-size: 13px; color: var(--text-sub); margin: 14px 0 6px; }
+  .modal-body pre.code-view { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; line-height: 1.6; white-space: pre; }
+  .modal-body pre.info-view { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12.5px; }
+
+  .toast-wrap { position: fixed; top: 74px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: #111827; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,.25); animation: slideIn .25s ease; max-width: 360px; }
+  .toast.err { background: #b91c1c; }
+  .toast.ok { background: #15803d; }
+  @keyframes slideIn { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .empty { text-align: center; color: var(--text-sub); padding: 46px 0; font-size: 14px; }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid #9ca3af; border-top-color: transparent; border-radius: 50%; animation: rot .7s linear infinite; vertical-align: -2px; }
+  @keyframes rot { to { transform: rotate(360deg); } }
+</style>
 </head>
 <body>
-  <header>
-    <h1>OJ Web 在线测评系统</h1>
-    <span class="badge" id="headBadge">检测登录状态…</span>
-  </header>
 
-  <!-- ========== 登录 / 注册 视图 ========== -->
-  <main id="authView">
-    <div class="auth-wrap">
-      <div class="auth-card">
-        <div class="auth-tabs">
-          <div class="auth-tab active" data-tab="login" onclick="switchTab('login')">登录</div>
-          <div class="auth-tab" data-tab="register" onclick="switchTab('register')">注册</div>
+<header>
+  <div class="logo" onclick="showView('problems')">⚡ 在线测评系统 <span class="badge">OJ_html</span></div>
+  <nav>
+    <a id="nav-problems" onclick="showView('problems')">题库</a>
+    <a id="nav-submissions" onclick="showView('submissions')">我的提交</a>
+  </nav>
+  <div class="userbox" id="userbox"></div>
+</header>
+
+<main>
+  <!-- 登录视图 -->
+  <div class="view" id="view-login">
+    <div class="login-wrap">
+      <div class="card login-card">
+        <h2>欢迎使用在线测评系统</h2>
+        <div class="sub">请登录后进入题库 · 未注册可先注册</div>
+        <div class="tabs">
+          <button id="tab-login" class="active" onclick="switchAuthTab('login')">登录</button>
+          <button id="tab-register" onclick="switchAuthTab('register')">注册</button>
         </div>
-
-        <!-- 登录表单 -->
-        <form id="loginForm" onsubmit="return doLogin(event)">
-          <div class="form-item">
-            <label>账号（用户名 或 邮箱）</label>
-            <input id="loginAccount" type="text" placeholder="请输入用户名或邮箱" autocomplete="username" />
-          </div>
-          <div class="form-item">
-            <label>密码</label>
-            <input id="loginPass" type="password" placeholder="请输入密码" autocomplete="current-password" />
-          </div>
-          <button class="btn-primary" type="submit">登 录</button>
-          <div class="msg" id="loginMsg"></div>
-          <button type="button" class="btn-ghost" onclick="switchTab('register')">没有账号？用邮箱注册</button>
-        </form>
-
-        <!-- 注册表单 -->
-        <form id="registerForm" class="hidden" onsubmit="return doRegister(event)">
-          <div class="form-item">
-            <label>用户名</label>
-            <input id="regName" type="text" placeholder="2-16 个字符" autocomplete="nickname" />
-          </div>
-          <div class="form-item">
-            <label>邮箱</label>
-            <input id="regMail" type="email" placeholder="you@example.com" autocomplete="email" />
-          </div>
-          <div class="form-item">
-            <label>密码</label>
-            <input id="regPass" type="password" placeholder="至少 6 位" autocomplete="new-password" />
-          </div>
-          <div class="form-item">
-            <label>确认密码</label>
-            <input id="regPass2" type="password" placeholder="再次输入密码" autocomplete="new-password" />
-          </div>
-          <button class="btn-primary" type="submit">注册并登录</button>
-          <div class="msg" id="regMsg"></div>
-          <button type="button" class="btn-ghost" onclick="switchTab('login')">已有账号？去登录</button>
-        </form>
-
-        <p class="hint">账号数据保存在本机浏览器（localStorage）。<br />下次打开本页面会自动识别并登录。</p>
+        <div id="form-login">
+          <div class="field"><label>用户名</label><input id="li-user" placeholder="如 demo_user"></div>
+          <div class="field"><label>密码</label><input id="li-pass" type="password" placeholder="密码"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="doLogin()">登 录</button>
+        </div>
+        <div id="form-register" style="display:none">
+          <div class="field"><label>用户名</label><input id="ri-user" placeholder="3~20 位字母/数字/下划线"></div>
+          <div class="field"><label>昵称</label><input id="ri-nick" placeholder="显示昵称"></div>
+          <div class="field"><label>密码</label><input id="ri-pass" type="password" placeholder="至少 6 位"></div>
+          <div class="field"><label>确认密码</label><input id="ri-pass2" type="password"></div>
+          <button class="btn btn-primary" style="width:100%" onclick="doRegister()">注 册</button>
+        </div>
+        <div class="login-hint">演示账号：<b>demo_user / demo123</b>（另有 admin / admin123）</div>
       </div>
     </div>
-  </main>
+  </div>
 
-  <!-- ========== 登录后主界面 ========== -->
-  <main id="appView" class="hidden">
-    <div class="card">
-      <div class="userbar">
-        <div class="user-left">
-          <div class="avatar" id="avatar">?</div>
-          <div>
-            <div class="user-name" id="userName"></div>
-            <div class="user-mail" id="userMail"></div>
-          </div>
+  <!-- 题库视图 -->
+  <div class="view" id="view-problems">
+    <div class="page-head">
+      <h1>题库</h1>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="kw" placeholder="搜索题目标题…" onkeydown="if(event.key==='Enter')loadProblems(1)">
         </div>
-        <button class="btn-logout" onclick="doLogout()">退出登录</button>
+        <button class="btn btn-primary btn-sm" onclick="loadProblems(1)">搜索</button>
       </div>
     </div>
-
     <div class="card">
-      <h2>题目列表（示例）</h2>
       <table>
-        <thead>
-          <tr><th>题号</th><th>标题</th><th>难度</th><th>通过率</th><th>状态</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1001</td><td>A + B Problem</td><td>入门</td><td>85%</td><td><span class="tag tag-ac">AC</span></td></tr>
-          <tr><td>1002</td><td>求最大值</td><td>入门</td><td>62%</td><td><span class="tag tag-wa">WA</span></td></tr>
-          <tr><td>1003</td><td>快速排序</td><td>中等</td><td>41%</td><td><span class="tag tag-tle">TLE</span></td></tr>
-        </tbody>
+        <thead><tr><th style="width:90px">编号</th><th>标题</th><th style="width:110px">类型</th><th style="width:150px">时间/内存</th></tr></thead>
+        <tbody id="probs-body"></tbody>
       </table>
+      <div class="pager" id="probs-pager"></div>
     </div>
+  </div>
 
-    <div class="card">
-      <h2>交互测试：A + B</h2>
-      <div class="row">
-        <input type="number" id="a" value="1" placeholder="A" />
-        <span>+</span>
-        <input type="number" id="b" value="2" placeholder="B" />
-        <button class="btn-calc" onclick="calc()">计算 A+B</button>
+  <!-- 题目详情视图 -->
+  <div class="view" id="view-problem">
+    <div class="detail-grid">
+      <div class="detail-left">
+        <div class="card">
+          <div class="sec"><h1 id="pd-title"></h1><div class="meta" id="pd-meta"></div></div>
+          <div id="pd-body"></div>
+        </div>
       </div>
-      <div class="result" id="result">等待计算……</div>
+      <div class="detail-right">
+        <div class="card">
+          <div class="editor-toolbar">
+            <span style="font-weight:600;font-size:13.5px">代码编辑器</span>
+            <span class="spacer"></span>
+            <select id="lang"><option value="cpp">C++</option><option value="c">C</option></select>
+          </div>
+          <textarea id="code" spellcheck="false"></textarea>
+          <div class="editor-toolbar" style="margin-top:12px">
+            <button class="btn btn-primary btn-sm" id="btn-run" onclick="runSample()">▶ 运行样例</button>
+            <button class="btn btn-ghost btn-sm" id="btn-submit" onclick="doSubmit()" style="background:var(--ok);color:#fff">提交评测</button>
+            <span class="spacer"></span>
+            <span style="font-size:12px;color:var(--text-sub)" id="editor-status"></span>
+          </div>
+          <div class="result-panel" id="result-panel">
+            <div class="rp-head"><span id="rp-title">运行结果</span><span id="rp-meta" style="font-weight:400"></span></div>
+            <div class="rp-body" id="rp-body"></div>
+          </div>
+        </div>
+      </div>
     </div>
-  </main>
+  </div>
 
-  <footer>OJ Web 前端演示 · 登录与注册数据保存在本机浏览器 · 无后端</footer>
+  <!-- 我的提交视图 -->
+  <div class="view" id="view-submissions">
+    <div class="page-head"><h1>我的提交</h1><span style="color:var(--text-sub);font-size:13px" id="sub-total"></span></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:70px">ID</th><th>题目</th><th style="width:90px">语言</th><th style="width:130px">状态</th><th style="width:110px">时间/内存</th><th>提交时间</th></tr></thead>
+        <tbody id="subs-body"></tbody>
+      </table>
+      <div class="pager" id="subs-pager"></div>
+    </div>
+  </div>
+</main>
 
-  <script>
-    /* ================= 数据层（localStorage） ================= */
-    var USERS_KEY = 'oj_users';      // 用户数组 [{name, mail, pass, ts}]
-    var SESSION_KEY = 'oj_session';  // 当前登录会话 {mail}
+<!-- 提交详情弹窗 -->
+<div class="modal-mask" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modal-title">提交详情</h3><button class="close" onclick="closeModal()">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
 
-    function getUsers() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || []; }
-      catch (e) { return []; }
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ================= 基础工具 ================= */
+const $ = id => document.getElementById(id);
+const TOKEN_KEY = 'oj_html_token';
+
+function toast(msg, type) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => t.remove(), 3600);
+}
+
+/* 统一 API 调用：返回 data 或抛错 */
+async function api(method, path, body) {
+  const headers = { 'Content-Type': 'application/json' };
+  const tk = localStorage.getItem(TOKEN_KEY);
+  if (tk) headers['Authorization'] = 'Bearer ' + tk;
+  let res;
+  try {
+    res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    throw new Error('无法连接服务器，请确认后端已启动');
+  }
+  let j;
+  try { j = await res.json(); } catch (e) { throw new Error('服务器响应异常 (' + res.status + ')'); }
+  if (j.code !== 0) {
+    if (res.status === 401 && path !== '/api/v1/auth/login') { localStorage.removeItem(TOKEN_KEY); renderUser(null); showView('login'); }
+    throw new Error(j.message || '请求失败');
+  }
+  return j.data;
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+const STATUS_LABEL = {
+  accepted: '通过', wrong_answer: '答案错误', compile_error: '编译错误',
+  runtime_error: '运行错误', time_limit_exceeded: '超时', memory_limit_exceeded: '超内存',
+  judge_error: '评测错误', system_error: '系统错误', pending: '排队中', queued: '排队中',
+  compiling: '编译中', running: '评测中'
+};
+const RUNNING = new Set(['pending', 'queued', 'compiling', 'running', 'judging']);
+function statusBadge(st) {
+  return '<span class="status st-' + esc(st) + '"><span class="dot"></span>' + esc(STATUS_LABEL[st] || st) + '</span>';
+}
+function fmtTime(ms) { return ms == null ? '-' : (ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : ms + ' ms'); }
+function fmtMem(kb) { return kb == null ? '-' : (kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'); }
+
+/* ================= 视图路由 ================= */
+const views = ['login', 'problems', 'problem', 'submissions'];
+function showView(v) {
+  if (!currentUser && v !== 'login') v = 'login';
+  views.forEach(x => $('view-' + x).classList.toggle('active', x === v));
+  document.querySelectorAll('header nav a').forEach(a => a.classList.remove('active'));
+  if (v === 'problems') $('nav-problems').classList.add('active');
+  if (v === 'submissions') $('nav-submissions').classList.add('active');
+  window.scrollTo(0, 0);
+  if (v === 'problems') loadProblems(currentPage);
+  if (v === 'submissions') loadSubmissions(subPage);
+}
+
+let currentUser = null;
+function renderUser(u) {
+  currentUser = u;
+  const box = $('userbox');
+  if (u) {
+    box.innerHTML = '<span class="uname">' + esc(u.nickname || u.user_id) + '</span>' +
+      '<span class="role">' + esc(u.role) + '</span>' +
+      '<button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>';
+  } else {
+    box.innerHTML = '';
+  }
+}
+async function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  renderUser(null);
+  showView('login');
+  toast('已退出登录');
+}
+
+/* ================= 登录 / 注册 ================= */
+function switchAuthTab(t) {
+  $('tab-login').classList.toggle('active', t === 'login');
+  $('tab-register').classList.toggle('active', t === 'register');
+  $('form-login').style.display = t === 'login' ? '' : 'none';
+  $('form-register').style.display = t === 'register' ? '' : 'none';
+}
+async function doLogin() {
+  const uid = $('li-user').value.trim(), pwd = $('li-pass').value;
+  if (!uid || !pwd) return toast('请输入用户名和密码', 'err');
+  try {
+    const d = await api('POST', '/api/v1/auth/login', { user_id: uid, password: pwd });
+    localStorage.setItem(TOKEN_KEY, d.access_token);
+    renderUser(d.user);
+    toast('欢迎回来，' + (d.user.nickname || d.user.user_id), 'ok');
+    showView('problems');
+  } catch (e) { toast(e.message, 'err'); }
+}
+async function doRegister() {
+  const uid = $('ri-user').value.trim(), nick = $('ri-nick').value.trim();
+  const p1 = $('ri-pass').value, p2 = $('ri-pass2').value;
+  if (!uid || !nick) return toast('请填写用户名和昵称', 'err');
+  if (p1.length < 6) return toast('密码至少 6 位', 'err');
+  if (p1 !== p2) return toast('两次密码不一致', 'err');
+  try {
+    await api('POST', '/api/v1/auth/register', { user_id: uid, password: p1, nickname: nick });
+    toast('注册成功，请登录', 'ok');
+    $('li-user').value = uid; $('li-pass').value = p1;
+    switchAuthTab('login');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ================= 题库 ================= */
+let currentPage = 1, totalProblems = 0;
+async function loadProblems(page) {
+  const kw = $('kw').value.trim();
+  const q = '/api/v1/problems?page=' + page + '&page_size=20' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
+  try {
+    const d = await api('GET', q);
+    totalProblems = d.total;
+    const rows = d.items.map(p => {
+      const tag = p.spj === 2 ? '<span class="tag tag-spj">交互题</span>' : '<span class="tag tag-normal">普通题</span>';
+      return '<tr onclick="openProblem(' + p.id + ')">' +
+        '<td class="pid">' + p.id + '</td><td>' + esc(p.title) + '</td>' +
+        '<td>' + tag + '</td>' +
+        '<td class="mono" style="color:var(--text-sub);font-size:13px">' + p.time_limit + 'ms / ' + p.memory_limit + 'MB</td></tr>';
+    }).join('');
+    $('probs-body').innerHTML = rows || '<tr><td colspan="4"><div class="empty">暂无题目</div></td></tr>';
+    const pages = Math.max(1, Math.ceil(d.total / 20));
+    $('probs-pager').innerHTML =
+      '<button onclick="loadProblems(' + (page - 1) + ')" ' + (page <= 1 ? 'disabled' : '') + '>上一页</button>' +
+      '<span>' + page + ' / ' + pages + '（共 ' + d.total + ' 题）</span>' +
+      '<button onclick="loadProblems(' + (page + 1) + ')" ' + (page >= pages ? 'disabled' : '') + '>下一页</button>';
+    currentPage = page;
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ================= 题目详情 ================= */
+let curProblem = null;
+async function openProblem(pid) {
+  try {
+    const p = await api('GET', '/api/v1/problems/' + pid);
+    curProblem = p;
+    $('pd-title').textContent = p.id + '. ' + p.title;
+    $('pd-meta').innerHTML = '<span>时间限制 ' + p.time_limit + ' ms</span><span>内存限制 ' + p.memory_limit + ' MB</span>' +
+      (p.spj === 2 ? '<span style="color:#a21caf">交互题</span>' : '');
+    $('pd-body').innerHTML =
+      '<h3>题目描述</h3><p>' + esc(p.description) + '</p>' +
+      '<h3>输入格式</h3><p>' + esc(p.input) + '</p>' +
+      '<h3>输出格式</h3><p>' + esc(p.output) + '</p>' +
+      '<h3>样例输入</h3><pre class="sample">' + esc(p.sample_input) + '</pre>' +
+      '<h3>样例输出</h3><pre class="sample">' + esc(p.sample_output) + '</pre>';
+    $('code').value = defaultCode(pid);
+    $('result-panel').style.display = 'none';
+    $('editor-status').textContent = '';
+    showView('problem');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+const DEFAULT_CODE = '#include <cstdio>\nint main() {\n    int a, b;\n    scanf("%d%d", &a, &b);\n    printf("%d\\n", a + b);\n    return 0;\n}\n';
+function defaultCode(pid) { return DEFAULT_CODE; }
+
+/* ================= 运行样例 ================= */
+let runBusy = false;
+async function runSample() {
+  if (runBusy || !curProblem) return;
+  const code = $('code').value;
+  if (!code.trim()) return toast('请先输入代码', 'err');
+  runBusy = true; $('btn-run').disabled = true; $('editor-status').textContent = '运行中…';
+  try {
+    const d = await api('POST', '/api/v1/run', { code, input: curProblem.sample_input });
+    const panel = $('result-panel'), body = $('rp-body'), meta = $('rp-meta');
+    panel.style.display = 'block';
+    if (!d.ok) {
+      $('rp-title').textContent = '编译错误';
+      meta.textContent = '';
+      body.className = 'rp-body rp-err';
+      body.textContent = d.compile_error || '(无编译器输出)';
+    } else {
+      $('rp-title').textContent = d.timed_out ? '运行超时' : '运行结果';
+      meta.textContent = d.time_ms + ' ms / ' + fmtMem(d.memory_kb);
+      body.className = 'rp-body';
+      const parts = [];
+      if (d.stderr) parts.push('[stderr]\n' + d.stderr);
+      parts.push(d.stdout || (d.timed_out ? '(运行超过 5 秒，已终止)' : '(无输出)'));
+      body.textContent = parts.join('\n\n');
     }
-    function saveUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
-    function getSession() {
-      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); }
-      catch (e) { return null; }
-    }
-    function saveSession(mail) { localStorage.setItem(SESSION_KEY, JSON.stringify({ mail: mail, ts: Date.now() })); }
-    function clearSession() { localStorage.removeItem(SESSION_KEY); }
+  } catch (e) { toast(e.message, 'err'); }
+  finally { runBusy = false; $('btn-run').disabled = false; $('editor-status').textContent = ''; }
+}
 
-    function findUser(account) {
-      var users = getUsers();
-      var key = account.trim().toLowerCase();
-      for (var i = 0; i < users.length; i++) {
-        if (users[i].mail.toLowerCase() === key || users[i].name.toLowerCase() === key) return users[i];
+/* ================= 提交评测 ================= */
+let subBusy = false, pollTimer = null;
+async function doSubmit() {
+  if (subBusy || !curProblem) return;
+  const code = $('code').value;
+  if (!code.trim()) return toast('请先输入代码', 'err');
+  subBusy = true; $('btn-submit').disabled = true;
+  $('editor-status').textContent = '提交中…';
+  try {
+    const d = await api('POST', '/api/v1/submissions', { problem_id: curProblem.id, language: $('lang').value, code });
+    toast('已提交 #' + d.id + '，评测中…', 'ok');
+    startPoll(d.id);
+  } catch (e) { toast(e.message, 'err'); subBusy = false; $('btn-submit').disabled = false; $('editor-status').textContent = ''; }
+}
+
+function startPoll(sid) {
+  clearTimeout(pollTimer);
+  async function tick() {
+    try {
+      const arr = await api('GET', '/api/v1/submissions/status?ids=' + sid);
+      const s = arr[0];
+      if (s && !RUNNING.has(s.status)) {
+        finalizeSubmit(s);
+        return;
       }
-      return null;
+    } catch (e) { /* 网络抖动继续轮询 */ }
+    pollTimer = setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+async function finalizeSubmit(s) {
+  subBusy = false; $('btn-submit').disabled = false;
+  $('editor-status').textContent = '';
+  const panel = $('result-panel'), body = $('rp-body'), meta = $('rp-meta');
+  panel.style.display = 'block';
+  $('rp-title').innerHTML = statusBadge(s.status);
+  try {
+    const d = await api('GET', '/api/v1/submissions/' + s.id);
+    meta.textContent = (d.time_used != null ? fmtTime(d.time_used) : '-') + ' / ' + fmtMem(d.memory_used);
+    body.className = 'rp-body' + (s.status !== 'accepted' ? ' rp-err' : '');
+    const parts = [];
+    if (s.status === 'accepted') {
+      body.className = 'rp-body';
+      parts.push('所有测试点全部通过 ✔');
     }
+    if (d.compile_info) parts.push('[编译信息]\n' + d.compile_info);
+    if (d.run_info) parts.push('[运行信息]\n' + d.run_info);
+    body.textContent = parts.join('\n\n') || '(无详细错误信息，请查看提交记录)';
+    if (s.status !== 'accepted') loadSubmissions(subPage);
+  } catch (e) { body.textContent = '获取详情失败：' + e.message; }
+}
 
-    /* ================= 视图切换 ================= */
-    function switchTab(tab) {
-      document.querySelectorAll('.auth-tab').forEach(function (el) {
-        el.classList.toggle('active', el.dataset.tab === tab);
-      });
-      document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
-      hideMsg('loginMsg'); hideMsg('regMsg');
-    }
-    function showMsg(id, text, type) {
-      var el = document.getElementById(id);
-      el.textContent = text;
-      el.className = 'msg show ' + (type || 'err');
-    }
-    function hideMsg(id) {
-      var el = document.getElementById(id);
-      el.className = 'msg';
-    }
+/* ================= 我的提交 ================= */
+let subPage = 1, totalSubs = 0;
+async function loadSubmissions(page) {
+  try {
+    const d = await api('GET', '/api/v1/submissions?page=' + page + '&page_size=20');
+    totalSubs = d.total;
+    $('sub-total').textContent = '共 ' + d.total + ' 条';
+    const rows = d.items.map(s => {
+      return '<tr onclick="openSubmission(' + s.id + ')">' +
+        '<td class="mono">' + s.id + '</td>' +
+        '<td>' + esc(s.problem_id) + ' · ' + '</td>' +
+        '<td>' + esc(s.language) + '</td>' +
+        '<td>' + statusBadge(s.status) + '</td>' +
+        '<td class="mono" style="font-size:13px;color:var(--text-sub)">' + fmtTime(s.time_used) + ' / ' + fmtMem(s.memory_used) + '</td>' +
+        '<td style="font-size:13px;color:var(--text-sub)">' + (s.submitted_at || '').replace('T', ' ').slice(0, 19) + '</td></tr>';
+    }).join('');
+    $('subs-body').innerHTML = rows || '<tr><td colspan="6"><div class="empty">还没有提交记录，去题库做一道题吧</div></td></tr>';
+    const pages = Math.max(1, Math.ceil(d.total / 20));
+    $('subs-pager').innerHTML =
+      '<button onclick="loadSubmissions(' + (page - 1) + ')" ' + (page <= 1 ? 'disabled' : '') + '>上一页</button>' +
+      '<span>' + page + ' / ' + pages + '</span>' +
+      '<button onclick="loadSubmissions(' + (page + 1) + ')" ' + (page >= pages ? 'disabled' : '') + '>下一页</button>';
+    subPage = page;
+  } catch (e) { toast(e.message, 'err'); }
+}
 
-    /* ================= 注册（邮箱注册，成功后自动登录） ================= */
-    function doRegister(e) {
-      e.preventDefault();
-      var name = document.getElementById('regName').value.trim();
-      var mail = document.getElementById('regMail').value.trim().toLowerCase();
-      var pass = document.getElementById('regPass').value;
-      var pass2 = document.getElementById('regPass2').value;
+async function openSubmission(sid) {
+  try {
+    const d = await api('GET', '/api/v1/submissions/' + sid);
+    $('modal-title').textContent = '提交 #' + d.id + ' · 题目 ' + d.problem_id;
+    const errBlocks = [];
+    if (d.compile_info) errBlocks.push('<h4>编译信息</h4><pre class="info-view">' + esc(d.compile_info) + '</pre>');
+    if (d.run_info) errBlocks.push('<h4>运行信息</h4><pre class="info-view">' + esc(d.run_info) + '</pre>');
+    $('modal-body').innerHTML =
+      '<div>' + statusBadge(d.status) + ' <span style="margin-left:10px;color:var(--text-sub)">' +
+      fmtTime(d.time_used) + ' / ' + fmtMem(d.memory_used) + ' · 提交于 ' + (d.submitted_at || '').replace('T', ' ').slice(0, 19) + '</span></div>' +
+      errBlocks.join('') +
+      '<h4>源代码</h4><pre class="code-view">' + esc(d.code) + '</pre>';
+    $('modal').classList.add('open');
+  } catch (e) { toast(e.message, 'err'); }
+}
+function closeModal() { $('modal').classList.remove('open'); }
 
-      if (name.length < 2 || name.length > 16) return showMsg('regMsg', '用户名需为 2-16 个字符');
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return showMsg('regMsg', '请输入合法的邮箱地址');
-      if (pass.length < 6) return showMsg('regMsg', '密码至少 6 位');
-      if (pass !== pass2) return showMsg('regMsg', '两次输入的密码不一致');
-
-      var users = getUsers();
-      if (users.some(function (u) { return u.mail.toLowerCase() === mail; }))
-        return showMsg('regMsg', '该邮箱已注册，请直接登录');
-
-      users.push({ name: name, mail: mail, pass: pass, ts: Date.now() });
-      saveUsers(users);
-      saveSession(mail);
-      enterApp(mail);
-    }
-
-    /* ================= 登录 ================= */
-    function doLogin(e) {
-      e.preventDefault();
-      var account = document.getElementById('loginAccount').value.trim();
-      var pass = document.getElementById('loginPass').value;
-      if (!account) return showMsg('loginMsg', '请输入用户名或邮箱');
-      if (!pass) return showMsg('loginMsg', '请输入密码');
-
-      var user = findUser(account);
-      if (!user) return showMsg('loginMsg', '账号不存在，可点击下方"用邮箱注册"创建');
-      if (user.pass !== pass) return showMsg('loginMsg', '密码错误');
-
-      saveSession(user.mail);
-      enterApp(user.mail);
-    }
-
-    /* ================= 退出 ================= */
-    function doLogout() {
-      clearSession();
-      location.reload();
-    }
-
-    /* ================= 自动识别：页面加载时检测本地会话 ================= */
-    function autoLogin() {
-      var session = getSession();
-      if (!session || !session.mail) return false;
-      var user = findUser(session.mail);
-      if (!user) { clearSession(); return false; }
-      enterApp(user.mail);
-      return true;
-    }
-
-    function enterApp(mail) {
-      var user = findUser(mail);
-      if (!user) return;
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('appView').classList.remove('hidden');
-      document.getElementById('headBadge').textContent = '已登录：' + user.name;
-      document.getElementById('avatar').textContent = user.name.charAt(0).toUpperCase();
-      document.getElementById('userName').textContent = user.name;
-      document.getElementById('userMail').textContent = user.mail;
-    }
-
-    /* ================= 页面加载 ================= */
-    (function init() {
-      var loggedIn = autoLogin();
-      if (!loggedIn) document.getElementById('headBadge').textContent = '未登录';
-    })();
-
-    /* ================= A+B ================= */
-    function calc() {
-      var a = parseInt(document.getElementById('a').value || '0', 10);
-      var b = parseInt(document.getElementById('b').value || '0', 10);
-      document.getElementById('result').textContent = '计算结果：' + a + ' + ' + b + ' = ' + (a + b);
-    }
-  </script>
+/* ================= 初始化 ================= */
+(async function init() {
+  const tk = localStorage.getItem(TOKEN_KEY);
+  if (tk) {
+    try {
+      const u = await api('GET', '/api/v1/auth/me');
+      renderUser(u);
+      showView('problems');
+      return;
+    } catch (e) { localStorage.removeItem(TOKEN_KEY); }
+  }
+  renderUser(null);
+  showView('login');
+})();
+</script>
 </body>
 </html>

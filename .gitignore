@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+backend/.venv/
+.venv/
+
+# 本地数据库（由 seed 生成）
+backend/data/app.db
+
+# 运行日志
+*.log
+
+# 本机工具链（可选，体积大不随仓库分发）
+judge/toolchain/
