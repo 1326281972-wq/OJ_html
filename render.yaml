@@ -1,0 +1,18 @@
+# Render Blueprint 配置：把 OJ_html 后端 + 评测机部署到免费云
+# 用法：Render 控制台 -> New -> Blueprint -> 连接本 GitHub 仓库 -> Apply
+# 说明：免费实例 15 分钟无流量会休眠，冷启动约 1 分钟；每次唤醒自动重建数据库并 seed 21 题。
+services:
+  - type: web
+    name: oj-html
+    runtime: python
+    plan: free
+    buildCommand: bash render-build.sh
+    startCommand: bash render-start.sh
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      - key: CXX
+        value: g++            # 评测机编译器（render-build.sh 已 apt 安装 g++）
+      - key: FAKE_JUDGE
+        value: "false"        # 走真实评测 daemon（render-start.sh 内同实例后台启动）
