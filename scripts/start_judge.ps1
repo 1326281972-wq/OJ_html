@@ -9,6 +9,10 @@ if (-not $env:CXX) {
     if (Test-Path "judge\toolchain\w64devkit\bin\g++.exe") {
         $env:CXX = (Resolve-Path "judge\toolchain\w64devkit\bin\g++.exe").Path
         Write-Host "[judge] using bundled toolchain: $env:CXX"
+    } elseif (Test-Path "..\OJ_web\judge\toolchain\w64devkit\bin\g++.exe") {
+        # 兄弟项目 OJ_web 已下载过 w64devkit，直接复用，避免重复下载
+        $env:CXX = (Resolve-Path "..\OJ_web\judge\toolchain\w64devkit\bin\g++.exe").Path
+        Write-Host "[judge] using sibling project toolchain: $env:CXX"
     } elseif (Get-Command g++ -ErrorAction SilentlyContinue) {
         $env:CXX = (Get-Command g++).Source
         Write-Host "[judge] using system g++: $env:CXX"
