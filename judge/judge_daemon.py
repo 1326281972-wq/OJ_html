@@ -134,12 +134,32 @@ def post_heartbeat(token: str):
 
 # ---------- 编译器定位 / 编译 ----------
 def resolve_cxx() -> tuple[str | None, str]:
-    """返回 (可用 cxx 路径 | None, 探测到的路径)。CXX 环境变量可覆盖默认工具链。"""
+    """返回 (可用 cxx 路径 | None, 探测到的路径)。
+
+    优先级：CXX 环境变量（支持绝对路径或 PATH 内的命令名，如 g++）
+    -> 默认工具链（w64devkit）-> PATH 内的 g++/clang++。
+    修复：Docker 里 CXX=g++ 是相对名，Path('g++').is_file() 恒为 False，
+    必须走 shutil.which 才能找到 /usr/bin/g++。
+    """
     cxx_env = os.getenv("CXX") or ""
-    cxx = Path(cxx_env) if cxx_env else DEFAULT_CXX
-    if not cxx.is_file():
-        return None, str(cxx)
-    return str(cxx), str(cxx)
+    candidates: list[str] = []
+    if cxx_env:
+        candidates.append(cxx_env)
+    candidates.append(str(DEFAULT_CXX))
+    for cand in candidates:
+        p = Path(cand)
+        if p.is_absolute():
+            if p.is_file():
+                return str(p), str(p)
+        else:
+            resolved = shutil.which(cand)
+            if resolved:
+                return resolved, cand
+    for name in ("g++", "clang++"):
+        resolved = shutil.which(name)
+        if resolved:
+            return resolved, name
+    return None, candidates[-1]
 
 
 def compile_source(cxx: str, source: str, workdir: Path) -> tuple[str | None, str, int]:
@@ -343,7 +363,14 @@ def _heartbeat_loop(token: str):
 
 
 def run_forever() -> None:
-    token = login()
+    # 后端可能尚未就绪（Render 启动时 daemon 与 uvicorn 并行拉起），登录失败自动重试、不退出。
+    token = None
+    while token is None:
+        try:
+            token = login()
+        except Exception as exc:  # noqa: BLE001
+            print(f"[judge] login failed ({exc}); retry in 3s", file=sys.stderr, flush=True)
+            time.sleep(3)
     threading.Thread(target=_heartbeat_loop, args=(token,), daemon=True).start()
     print(f"[judge] {JOB_NAME} connected to {BASE_URL}, polling every {POLL_INTERVAL}s", flush=True)
     while True:
