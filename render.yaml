@@ -4,15 +4,14 @@
 services:
   - type: web
     name: oj-html
-    runtime: python
+    runtime: docker                 # 自管 Debian slim，可 apt 装 g++
     plan: free
-    buildCommand: bash render-build.sh
-    startCommand: bash render-start.sh
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
         value: "3.12"
       - key: CXX
-        value: g++            # 评测机编译器（render-build.sh 已 apt 安装 g++）
+        value: g++                  # 评测机编译器（Dockerfile 已 apt 安装）
       - key: FAKE_JUDGE
-        value: "false"        # 走真实评测 daemon（render-start.sh 内同实例后台启动）
+        value: "false"              # 走真实评测 daemon（render-start.sh 内同实例后台启动）
